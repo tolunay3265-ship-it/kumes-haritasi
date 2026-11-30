@@ -102,22 +102,29 @@ function installShim() {
     constructor(el, o) {
       super(); const div = typeof el === 'string' ? document.getElementById(el) : el;
       this._gh = 'greedy';
-      this.g = new GM.Map(div, { center: { lat: 38.48, lng: 28.14 }, zoom: 11, mapTypeId: 'hybrid', disableDefaultUI: true, clickableIcons: true, disableDoubleClickZoom: true, gestureHandling: 'greedy', keyboardShortcuts: false, tilt: 0, rotateControl: false, maxZoom: 21 });
+      this.g = new GM.Map(div, { center: { lat: 38.48, lng: 28.14 }, zoom: 11, mapTypeId: 'hybrid', disableDefaultUI: true, clickableIcons: true, disableDoubleClickZoom: true, gestureHandling: 'greedy', keyboardShortcuts: false, tilt: 0, rotateControl: false, maxZoom: 21, minZoom: 5 });
       const ov = new GM.OverlayView(); ov.onAdd = () => {}; ov.draw = () => {}; ov.setMap(this.g); this._ov = ov;
       const self = this;
       this.dragging = { enable() { self._gh = 'greedy'; self.g.setOptions({ gestureHandling: 'greedy' }); }, disable() { self._gh = 'none'; self.g.setOptions({ gestureHandling: 'none' }); } };
       this.touchZoom = { enable() {}, disable() {} };
       this.g.addListener('idle', () => this.fire('moveend'));
-      this.g.addListener('zoom_changed', () => this.fire('zoomend'));
+      // Telefonda iki parmakla yakınlaşırken harita bazen bir anda en uzağa atlıyor: tek seferde 4+ kademe uzaklaşma olursa geri al
+      this._zPrev = 11; this._zT = 0; this._zFix = false;
+      this.g.addListener('zoom_changed', () => {
+        const z = this.g.getZoom(), now = Date.now();
+        if (!this._zFix && !this._zProg && !(this._zAllow > now) && Number.isFinite(z) && this._zPrev - z >= 4) { this._zFix = true; const back = this._zPrev; setTimeout(() => { try { this.g.setZoom(back); } catch (e) {} this._zFix = false; }, 0); return; }
+        if (Number.isFinite(z)) this._zPrev = z; this._zT = now;
+        this.fire('zoomend');
+      });
       this.g.addListener('click', e => { if (e.placeId) { try { e.stop(); } catch (x) {} this.fire('poiclick', { placeId: e.placeId, latlng: toLL(e.latLng) }); return; } this.fire('click', { latlng: toLL(e.latLng) }); });
       this.g.addListener('dblclick', e => this.fire('dblclick', { latlng: toLL(e.latLng) }));
     }
-    setView(c, z) { const p = gl(c); if (Number.isFinite(p.lat) && Number.isFinite(p.lng)) this.g.setCenter(p); if (Number.isFinite(z)) this.g.setZoom(z); return this; }
+    setView(c, z) { const p = gl(c); if (Number.isFinite(p.lat) && Number.isFinite(p.lng)) this.g.setCenter(p); if (Number.isFinite(z)) { this._zProg = true; this.g.setZoom(z); this._zProg = false; this._zPrev = z; } return this; }
     getCenter() { return toLL(this.g.getCenter()); }
     getZoom() { return this.g.getZoom(); }
-    setZoom(z) { this.g.setZoom(z); return this; }
+    setZoom(z) { this._zProg = true; this.g.setZoom(z); this._zProg = false; this._zPrev = z; return this; }
     getBounds() { const b = this.g.getBounds(); if (!b) return new Bounds([0, 0], [0, 0]); return new Bounds(toLL(b.getSouthWest()), toLL(b.getNorthEast())); }
-    fitBounds(b) { try { const x = b.g(); if (![x.south, x.west, x.north, x.east].every(Number.isFinite)) return this; this.g.fitBounds(x, 20); } catch (e) {} return this; }
+    fitBounds(b) { try { const x = b.g(); if (![x.south, x.west, x.north, x.east].every(Number.isFinite)) return this; this._zAllow = Date.now() + 2000; this.g.fitBounds(x, 20); } catch (e) {} return this; }
     panBy(d) { this.g.panBy(d[0], d[1]); }
     hasLayer(l) { return !!(l && l._map); }
     removeLayer(l) { if (l) l.remove(); }
