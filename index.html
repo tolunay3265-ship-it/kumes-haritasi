@@ -89,6 +89,7 @@ body.kare .kbar{padding:4px;gap:6px;border-radius:14px;bottom:calc(env(safe-area
 body.kare .kb{min-width:44px;font-size:16px;border-radius:10px}body.kare .kb.go{min-width:70px;font-size:15px}
 body.kare .kmid{flex-direction:row;justify-content:center;gap:6px;align-items:center}body.kare .kmid small{display:none}body.kare .kmid b{font-size:14px;white-space:nowrap}
 body.kare .kbtns{gap:4px}body.kare .kbtns button{padding:5px 9px;font-size:13px}
+@media (max-width:699px){body.kare .kb{min-width:72px;min-height:58px;font-size:22px;border-radius:14px}body.kare .kb.go{min-width:112px;font-size:20px}}
 @media (min-width:700px),(hover:hover) and (pointer:fine){body.kare .kbar{left:50%;right:auto;width:auto;min-width:360px}}
 /* Köy merkezindeki müşteriler (mor) */
 .vk{display:flex;align-items:center;gap:4px;transform:translate(-50%,-50%);white-space:nowrap;background:#7c3aed;color:#fff;border:2px solid #fff;border-radius:14px;padding:2px 8px;font:700 12px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}.vk b{font-size:13px}
@@ -161,7 +162,7 @@ body.kare .kbtns{gap:4px}body.kare .kbtns button{padding:5px 9px;font-size:13px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script>
-<script src="gshim.js?v=202612031642"></script>
+<script src="gshim.js?v=202612031646"></script>
 <script>
 /* Hata olursa ekranın üstünde kırmızı yazı göster (beyaz ekranda ne olduğunu görebilelim) */
 (function () { const show = m => { try { let d = document.getElementById('errbox'); if (!d) { d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#b00020;color:#fff;font:14px/1.4 system-ui;padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto'; d.onclick = () => d.remove(); (document.body || document.documentElement).appendChild(d); } d.textContent = 'HATA (fotoğrafını Claude\'a at): ' + m + '\nsürüm ' + (window.APP_VER_TXT || '?'); } catch (e) {} };
@@ -1118,7 +1119,7 @@ if (!S.cust.length && !S.pins.length && !/gz=|rt=/.test(location.href)) setTimeo
 }
 /* Güncelleme: sunucudaki sürüm bu sayfadan yeniyse sayfayı yeni sürümle yeniden aç (ana ekran simgesi eski sürümde takılmasın) */
 window.APP_VER_TXT = document.currentScript ? '' : '';
-const APP_VER = '202612031642';
+const APP_VER = '202612031646';
 function checkUpdate() { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = (t || '').trim(); if (t && t > APP_VER) { let n = 0; try { n = +(sessionStorage.getItem('kh-up-' + t) || 0); sessionStorage.setItem('kh-up-' + t, n + 1); } catch (e) {} if (n >= 2) return; const u = new URL(location.href); u.searchParams.set('v', t); location.replace(u.toString()); } }).catch(() => {}); }
 window.APP_VER_TXT = APP_VER; checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 /* Açılış: Google anahtarı varsa Google Haritalar, yoksa eski (Esri) harita */
