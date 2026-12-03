@@ -18,7 +18,7 @@
 :root{--bg:#0f1a14;--panel:#16231c;--panel2:#1f3027;--ink:#eef4ef;--muted:#9db1a4;--green:#33c46b;--scan:#2fd36b;--q:#ff9f1c;--cust:#3b82f6;--sale:#22c55e;--bad:#ef4444;--line:#2b3d33;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
-#map{position:fixed!important;top:0;left:0;right:0;bottom:0;background:#111}
+#map{position:fixed!important;top:0;left:0;right:0;bottom:calc(-1 * var(--gap,0px));background:#111}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 .top{position:fixed;left:0;right:0;top:0;z-index:1000;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;display:flex;gap:8px;pointer-events:none}
@@ -89,11 +89,15 @@ body.kare .kbar{padding:4px;gap:6px;border-radius:14px;bottom:calc(env(safe-area
 body.kare .kb{min-width:44px;font-size:16px;border-radius:10px}body.kare .kb.go{min-width:70px;font-size:15px}
 body.kare .kmid{flex-direction:row;justify-content:center;gap:6px;align-items:center}body.kare .kmid small{display:none}body.kare .kmid b{font-size:14px;white-space:nowrap}
 body.kare .kbtns{gap:4px}body.kare .kbtns button{padding:5px 9px;font-size:13px}
-@media (max-width:699px){body.kare .kbar{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:auto!important;min-width:0!important;border-radius:18px 18px 0 0;border-bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);gap:8px}body.kare .kb{min-width:84px;min-height:64px;font-size:26px;border-radius:16px}body.kare .kb.go{min-width:124px;font-size:22px}body.kare .kmid{flex-direction:column;gap:6px;min-width:0}body.kare .kmid b{font-size:14px;white-space:normal;line-height:1.2}body.kare .kbtns button{padding:7px 11px;font-size:15px}}
+@media (max-width:699px){body.kare .kbar{left:0!important;right:0!important;bottom:calc(-1 * var(--gap,0px))!important;transform:none!important;width:auto!important;min-width:0!important;border-radius:18px 18px 0 0;border-bottom:0;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);gap:8px}body.kare .kb{min-width:84px;min-height:64px;font-size:26px;border-radius:16px}body.kare .kb.go{min-width:124px;font-size:22px}body.kare .kmid{flex-direction:column;gap:6px;min-width:0}body.kare .kmid b{font-size:14px;white-space:normal;line-height:1.2}body.kare .kbtns button{padding:7px 11px;font-size:15px}}
 @media (min-width:700px),(hover:hover) and (pointer:fine){body.kare .kbar{left:50%;right:auto;width:auto;min-width:360px}}
 /* Köy merkezindeki müşteriler (mor) */
 .vk{display:flex;align-items:center;gap:4px;transform:translate(-50%,-50%);white-space:nowrap;background:#7c3aed;color:#fff;border:2px solid #fff;border-radius:14px;padding:2px 8px;font:700 12px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}.vk b{font-size:13px}
 </style>
+<script>
+// iPhone ana ekran uygulamasında sayfa ekranın dibine kadar inmiyor (altta boş şerit kalıyor): aradaki farkı ölç, harita ve kare çubuğu oraya uzansın
+(function(){function g(){try{var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;var H=innerWidth<innerHeight?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);var d=st?Math.max(0,Math.min(120,H-innerHeight)):0;document.documentElement.style.setProperty('--gap',d+'px');}catch(e){}}g();addEventListener('resize',g);addEventListener('orientationchange',function(){setTimeout(g,300)});setTimeout(g,500);})();
+</script>
 </head>
 <body>
 <!-- Şifre kilidi: bu cihazda haritayı açmak için 4 haneli şifre -->
@@ -162,7 +166,7 @@ body.kare .kbtns{gap:4px}body.kare .kbtns button{padding:5px 9px;font-size:13px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script>
-<script src="gshim.js?v=202612031655"></script>
+<script src="gshim.js?v=202612031657"></script>
 <script>
 /* Hata olursa ekranın üstünde kırmızı yazı göster (beyaz ekranda ne olduğunu görebilelim) */
 (function () { const show = m => { try { let d = document.getElementById('errbox'); if (!d) { d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#b00020;color:#fff;font:14px/1.4 system-ui;padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto'; d.onclick = () => d.remove(); (document.body || document.documentElement).appendChild(d); } d.textContent = 'HATA (fotoğrafını Claude\'a at): ' + m + '\nsürüm ' + (window.APP_VER_TXT || '?'); } catch (e) {} };
@@ -1119,7 +1123,7 @@ if (!S.cust.length && !S.pins.length && !/gz=|rt=/.test(location.href)) setTimeo
 }
 /* Güncelleme: sunucudaki sürüm bu sayfadan yeniyse sayfayı yeni sürümle yeniden aç (ana ekran simgesi eski sürümde takılmasın) */
 window.APP_VER_TXT = document.currentScript ? '' : '';
-const APP_VER = '202612031655';
+const APP_VER = '202612031657';
 function checkUpdate() { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = (t || '').trim(); if (t && t > APP_VER) { let n = 0; try { n = +(sessionStorage.getItem('kh-up-' + t) || 0); sessionStorage.setItem('kh-up-' + t, n + 1); } catch (e) {} if (n >= 2) return; const u = new URL(location.href); u.searchParams.set('v', t); location.replace(u.toString()); } }).catch(() => {}); }
 window.APP_VER_TXT = APP_VER; checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 /* Açılış: Google anahtarı varsa Google Haritalar, yoksa eski (Esri) harita */
