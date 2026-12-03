@@ -101,7 +101,7 @@ var ih=innerHeight,por=innerWidth<innerHeight,H=por?Math.max(screen.height,scree
 var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 var d1=pr?pr.offsetHeight-ih:0,d2=st?H-ih:0,d=Math.max(0,Math.min(120,Math.max(d1,d2)));
 window.GAPINFO='ih '+ih+' sh '+H+' lvh '+(pr?pr.offsetHeight:'-')+' st '+(st?1:0)+' boşluk '+d;
-document.documentElement.style.setProperty('--gap',d+'px');}catch(e){}}
+}catch(e){}}
 g();addEventListener('DOMContentLoaded',g);addEventListener('load',g);addEventListener('resize',g);addEventListener('orientationchange',function(){setTimeout(g,300)});setTimeout(g,800);setTimeout(g,2500);})();
 </script>
 </head>
@@ -172,7 +172,7 @@ g();addEventListener('DOMContentLoaded',g);addEventListener('load',g);addEventLi
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script>
-<script src="gshim.js?v=202612031659"></script>
+<script src="gshim.js?v=202612031701"></script>
 <script>
 /* Hata olursa ekranın üstünde kırmızı yazı göster (beyaz ekranda ne olduğunu görebilelim) */
 (function () { const show = m => { try { let d = document.getElementById('errbox'); if (!d) { d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#b00020;color:#fff;font:14px/1.4 system-ui;padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto'; d.onclick = () => d.remove(); (document.body || document.documentElement).appendChild(d); } d.textContent = 'HATA (fotoğrafını Claude\'a at): ' + m + '\nsürüm ' + (window.APP_VER_TXT || '?'); } catch (e) {} };
@@ -1129,7 +1129,7 @@ if (!S.cust.length && !S.pins.length && !/gz=|rt=/.test(location.href)) setTimeo
 }
 /* Güncelleme: sunucudaki sürüm bu sayfadan yeniyse sayfayı yeni sürümle yeniden aç (ana ekran simgesi eski sürümde takılmasın) */
 window.APP_VER_TXT = document.currentScript ? '' : '';
-const APP_VER = '202612031659';
+const APP_VER = '202612031701';
 function checkUpdate() { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = (t || '').trim(); if (t && t > APP_VER) { let n = 0; try { n = +(sessionStorage.getItem('kh-up-' + t) || 0); sessionStorage.setItem('kh-up-' + t, n + 1); } catch (e) {} if (n >= 2) return; const u = new URL(location.href); u.searchParams.set('v', t); location.replace(u.toString()); } }).catch(() => {}); }
 window.APP_VER_TXT = APP_VER; checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 /* Açılış: Google anahtarı varsa Google Haritalar, yoksa eski (Esri) harita */
