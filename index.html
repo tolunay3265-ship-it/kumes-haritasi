@@ -29,7 +29,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .results{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:1001;background:var(--panel);border:1px solid var(--line);border-radius:14px;max-height:55vh;overflow:auto;display:none}
 .results button{display:block;width:100%;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
 .results button small{display:block;color:var(--muted);font-size:13px}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:6px;justify-content:center;pointer-events:none}
+.bar{position:fixed;left:0;right:0;bottom:calc(-1 * var(--gap,0px));z-index:1000;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:6px;justify-content:center;pointer-events:none}
 .bar>div{display:flex;gap:4px;background:rgba(15,26,20,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:5px;pointer-events:auto;max-width:100%;overflow-x:auto}
 .tb{flex:none;min-width:58px;height:56px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);padding:0 6px}
 .tb b{font-size:21px;line-height:1}
@@ -95,8 +95,14 @@ body.kare .kbtns{gap:4px}body.kare .kbtns button{padding:5px 9px;font-size:13px}
 .vk{display:flex;align-items:center;gap:4px;transform:translate(-50%,-50%);white-space:nowrap;background:#7c3aed;color:#fff;border:2px solid #fff;border-radius:14px;padding:2px 8px;font:700 12px system-ui;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}.vk b{font-size:13px}
 </style>
 <script>
-// iPhone ana ekran uygulamasında sayfa ekranın dibine kadar inmiyor (altta boş şerit kalıyor): aradaki farkı ölç, harita ve kare çubuğu oraya uzansın
-(function(){function g(){try{var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;var H=innerWidth<innerHeight?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);var d=st?Math.max(0,Math.min(120,H-innerHeight)):0;document.documentElement.style.setProperty('--gap',d+'px');}catch(e){}}g();addEventListener('resize',g);addEventListener('orientationchange',function(){setTimeout(g,300)});setTimeout(g,500);})();
+// iPhone ana ekran uygulamasında sayfa ekranın dibine kadar inmiyor (altta boş şerit kalıyor): aradaki farkı ölç, harita ve alt çubuklar oraya uzansın
+(function(){var pr;function g(){try{if(!pr&&document.body){pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;width:1px;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(pr);}
+var ih=innerHeight,por=innerWidth<innerHeight,H=por?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+var st=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+var d1=pr?pr.offsetHeight-ih:0,d2=st?H-ih:0,d=Math.max(0,Math.min(120,Math.max(d1,d2)));
+window.GAPINFO='ih '+ih+' sh '+H+' lvh '+(pr?pr.offsetHeight:'-')+' st '+(st?1:0)+' boşluk '+d;
+document.documentElement.style.setProperty('--gap',d+'px');}catch(e){}}
+g();addEventListener('DOMContentLoaded',g);addEventListener('load',g);addEventListener('resize',g);addEventListener('orientationchange',function(){setTimeout(g,300)});setTimeout(g,800);setTimeout(g,2500);})();
 </script>
 </head>
 <body>
@@ -166,7 +172,7 @@ body.kare .kbtns{gap:4px}body.kare .kbtns button{padding:5px 9px;font-size:13px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script>
-<script src="gshim.js?v=202612031657"></script>
+<script src="gshim.js?v=202612031659"></script>
 <script>
 /* Hata olursa ekranın üstünde kırmızı yazı göster (beyaz ekranda ne olduğunu görebilelim) */
 (function () { const show = m => { try { let d = document.getElementById('errbox'); if (!d) { d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#b00020;color:#fff;font:14px/1.4 system-ui;padding:10px 12px;border-radius:10px;white-space:pre-wrap;max-height:40vh;overflow:auto'; d.onclick = () => d.remove(); (document.body || document.documentElement).appendChild(d); } d.textContent = 'HATA (fotoğrafını Claude\'a at): ' + m + '\nsürüm ' + (window.APP_VER_TXT || '?'); } catch (e) {} };
@@ -1011,7 +1017,7 @@ map.on('click', () => { if ($('res').style.display === 'block') { hideRes(); sea
 /* ---------- Menü: Görev Matrisi bağlantısı, yedek ---------- */
 $('menu').onclick = () => {
   const unk = S.pins.filter(p => !p.lead).length, ha = Math.round(S.areas.reduce((a, f) => { try { return a + turf.area(f); } catch (e) { return a; } }, 0) / 1000) / 10;
-  open('<div class="ph"><h3>Kümes Haritası <small style="font-weight:500;opacity:.6;font-size:12px">sürüm ' + APP_VER.slice(6, 8) + '.' + APP_VER.slice(4, 6) + ' ' + APP_VER.slice(8, 10) + ':' + APP_VER.slice(10) + ' · sınır ' + (S.bnd === 0 ? 'kapalı' : bndData.length + ' bölge') + (window.bndErr ? ' · hata' : '') + ' · ' + esc(window.bndSt || 'başlamadı') + ' · yakınlık ' + map.getZoom() + '</small></h3><button class="x" data-close>✕</button></div>' +
+  open('<div class="ph"><h3>Kümes Haritası <small style="font-weight:500;opacity:.6;font-size:12px">' + (window.GAPINFO ? window.GAPINFO + ' · ' : '') + 'sürüm ' + APP_VER.slice(6, 8) + '.' + APP_VER.slice(4, 6) + ' ' + APP_VER.slice(8, 10) + ':' + APP_VER.slice(10) + ' · sınır ' + (S.bnd === 0 ? 'kapalı' : bndData.length + ' bölge') + (window.bndErr ? ' · hata' : '') + ' · ' + esc(window.bndSt || 'başlamadı') + ' · yakınlık ' + map.getZoom() + '</small></h3><button class="x" data-close>✕</button></div>' +
     '<div class="kv"><span>Müşteri listesi</span><b>' + S.cust.length + ' kayıt</b></div><div class="kv"><span>İşaretli kümes</span><b>' + (S.pins.length - unk) + ' müşteri · ' + unk + ' ❓</b></div><div class="kv"><span>Taranan alan</span><b>' + ha.toString().replace('.', ',') + ' hektar</b></div>' +
     '<div class="lbl">Görev Matrisi ile bağlantı</div>' +
     '<button class="btn full pri" id="m-out">⬆️ Görev Matrisi’ne gönder (kopyala)</button>' +
@@ -1123,7 +1129,7 @@ if (!S.cust.length && !S.pins.length && !/gz=|rt=/.test(location.href)) setTimeo
 }
 /* Güncelleme: sunucudaki sürüm bu sayfadan yeniyse sayfayı yeni sürümle yeniden aç (ana ekran simgesi eski sürümde takılmasın) */
 window.APP_VER_TXT = document.currentScript ? '' : '';
-const APP_VER = '202612031657';
+const APP_VER = '202612031659';
 function checkUpdate() { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { t = (t || '').trim(); if (t && t > APP_VER) { let n = 0; try { n = +(sessionStorage.getItem('kh-up-' + t) || 0); sessionStorage.setItem('kh-up-' + t, n + 1); } catch (e) {} if (n >= 2) return; const u = new URL(location.href); u.searchParams.set('v', t); location.replace(u.toString()); } }).catch(() => {}); }
 window.APP_VER_TXT = APP_VER; checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 /* Açılış: Google anahtarı varsa Google Haritalar, yoksa eski (Esri) harita */
